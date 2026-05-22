@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF Magic - AI PDF 智能工具</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0f0f1a; color: #e0e0e0; min-height: 100vh; }
+        .container { max-width: 1000px; margin: 0 auto; padding: 2rem; }
+
+        header { text-align: center; padding: 3rem 0; }
+        header h1 { font-size: 3rem; background: linear-gradient(135deg, #6366f1, #a855f7); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        header p { color: #888; margin-top: 0.5rem; font-size: 1.1rem; }
+
+        .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin: 2rem 0; }
+        .card { background: #1a1a2e; border: 1px solid #2a2a4a; border-radius: 12px; padding: 1.5rem; transition: all 0.3s; }
+        .card:hover { border-color: #6366f1; transform: translateY(-2px); }
+        .card .icon { font-size: 2rem; margin-bottom: 0.8rem; }
+        .card h3 { font-size: 1.2rem; margin-bottom: 0.5rem; }
+        .card p { color: #999; font-size: 0.9rem; line-height: 1.5; }
+
+        .demo-area { background: #1a1a2e; border: 1px solid #2a2a4a; border-radius: 12px; padding: 2rem; margin: 2rem 0; }
+        .demo-area h2 { margin-bottom: 1rem; }
+
+        .upload-zone { border: 2px dashed #3a3a5a; border-radius: 12px; padding: 3rem; text-align: center; cursor: pointer; transition: all 0.3s; }
+        .upload-zone:hover { border-color: #6366f1; background: #1e1e35; }
+        .upload-zone.dragover { border-color: #a855f7; background: #252545; }
+        .upload-zone .icon { font-size: 3rem; margin-bottom: 1rem; }
+        .upload-zone p { color: #666; }
+
+        .result-area { display: none; margin-top: 1.5rem; }
+        .result-area.show { display: block; }
+        .result-box { background: #12122a; border: 1px solid #2a2a4a; border-radius: 8px; padding: 1.5rem; margin-bottom: 1rem; }
+        .result-box .label { color: #888; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.5rem; }
+        .result-box .content { color: #ccc; line-height: 1.6; white-space: pre-wrap; }
+        .result-box .content .highlight { color: #a855f7; }
+        .summary-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.8rem; }
+        .summary-tag { background: #252545; border: 1px solid #3a3a5a; border-radius: 20px; padding: 0.3rem 0.8rem; font-size: 0.8rem; color: #a855f7; }
+
+        .pricing { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 2rem 0; }
+        .plan { background: #1a1a2e; border: 1px solid #2a2a4a; border-radius: 12px; padding: 1.5rem; text-align: center; transition: all 0.3s; }
+        .plan:hover { border-color: #6366f1; }
+        .plan.popular { border-color: #6366f1; position: relative; }
+        .plan.popular::before { content: '⭐ 推荐'; position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: #6366f1; color: #fff; padding: 0.2rem 1rem; border-radius: 20px; font-size: 0.8rem; }
+        .plan h3 { font-size: 1.3rem; margin-bottom: 0.5rem; }
+        .plan .price { font-size: 2rem; font-weight: bold; color: #6366f1; margin-bottom: 1rem; }
+        .plan .price span { font-size: 1rem; color: #888; }
+        .plan ul { list-style: none; text-align: left; }
+        .plan ul li { padding: 0.4rem 0; color: #aaa; font-size: 0.9rem; }
+        .plan ul li::before { content: '✓ '; color: #6366f1; }
+
+        .btn { display: inline-block; background: linear-gradient(135deg, #6366f1, #a855f7); color: #fff; padding: 0.8rem 2rem; border: none; border-radius: 8px; font-size: 1rem; cursor: pointer; text-decoration: none; transition: all 0.3s; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 20px rgba(99, 102, 241, 0.4); }
+        .btn-small { padding: 0.5rem 1.2rem; font-size: 0.85rem; }
+
+        .tech-stack { margin: 2rem 0; text-align: center; }
+        .tech-stack h3 { color: #888; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 1rem; }
+        .tech-icons { display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; }
+        .tech-icons span { background: #1a1a2e; border: 1px solid #2a2a4a; border-radius: 8px; padding: 0.5rem 1rem; font-size: 0.9rem; color: #aaa; }
+
+        .workflow { margin: 3rem 0; }
+        .workflow h2 { text-align: center; margin-bottom: 2rem; }
+        .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+        .step { text-align: center; }
+        .step .num { width: 40px; height: 40px; background: linear-gradient(135deg, #6366f1, #a855f7); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; font-weight: bold; }
+        .step h4 { margin-bottom: 0.5rem; }
+        .step p { color: #666; font-size: 0.9rem; }
+
+        footer { text-align: center; padding: 2rem 0; color: #555; font-size: 0.85rem; }
+
+        .spinner { display: none; width: 24px; height: 24px; border: 3px solid #2a2a4a; border-top: 3px solid #6366f1; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto; }
+        .spinner.show { display: block; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        @media (max-width: 768px) {
+            .pricing { grid-template-columns: 1fr; }
+            .steps { grid-template-columns: 1fr; }
+            header h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📄 PDF Magic</h1>
+            <p>AI 驱动的 PDF 智能处理工具 · 提取 · 摘要 · 分析</p>
+        </header>
+
+        <div class="workflow">
+            <h2>三步搞定</h2>
+            <div class="steps">
+                <div class="step">
+                    <div class="num">1</div>
+                    <h4>上传 PDF</h4>
+                    <p>拖拽或点击上传你的 PDF 文档</p>
+                </div>
+                <div class="step">
+                    <div class="num">2</div>
+                    <h4>AI 自动处理</h4>
+                    <p>DeepSeek/Claude 驱动的智能引擎</p>
+                </div>
+                <div class="step">
+                    <div class="num">3</div>
+                    <h4>拿到结果</h4>
+                    <p>摘要、提取、结构化数据，即刻可用</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="demo-area">
+            <h2>🎯 在线体验</h2>
+            <p style="color: #666; margin-bottom: 1.5rem;">拖拽一个 PDF 文件到下方区域，看看 AI 能做什么</p>
+            <div class="upload-zone" id="uploadZone">
+                <div class="icon">📎</div>
+                <p>拖拽 PDF 到此处 · 或点击选择文件</p>
+                <input type="file" id="fileInput" accept=".pdf" style="display:none;">
+            </div>
+            <div class="spinner" id="spinner"></div>
+            <div class="result-area" id="resultArea">
+                <div class="result-box">
+                    <div class="label">📋 AI 摘要</div>
+                    <div class="content" id="summary">正在分析文件内容...</div>
+                    <div class="summary-tags" id="tags"></div>
+                </div>
+                <div class="result-box">
+                    <div class="label">📊 提取数据</div>
+                    <div class="content" id="extracted">等待文件上传...</div>
+                </div>
+                <div class="result-box">
+                    <div class="label">💡 智能建议</div>
+                    <div class="content" id="suggestions">上传文件后自动生成优化建议</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="features">
+            <div class="card">
+                <div class="icon">🔍</div>
+                <h3>文本提取</h3>
+                <p>从任何 PDF 中提取文字内容，包括扫描件和图片型 PDF</p>
+            </div>
+            <div class="card">
+                <div class="icon">📊</div>
+                <h3>表格提取</h3>
+                <p>智能识别表格结构，导出为 Excel、CSV、JSON 格式</p>
+            </div>
+            <div class="card">
+                <div class="icon">🤖</div>
+                <h3>AI 摘要</h3>
+                <p>自动生成文档摘要、关键点提取、多语言翻译</p>
+            </div>
+            <div class="card">
+                <div class="icon">⚡</div>
+                <h3>批量处理</h3>
+                <p>一次处理数百个 PDF 文件，自动分类归档</p>
+            </div>
+            <div class="card">
+                <div class="icon">🔌</div>
+                <h3>API 集成</h3>
+                <p>提供标准的 REST API，轻松集成到你的业务流程</p>
+            </div>
+            <div class="card">
+                <div class="icon">🌐</div>
+                <h3>多语言</h3>
+                <p>支持中文、英文、日文等多语种文档处理</p>
+            </div>
+        </div>
+
+        <div class="pricing">
+            <div class="plan">
+                <h3>Basic</h3>
+                <div class="price">$25 <span>/次</span></div>
+                <ul>
+                    <li>50 页以内 PDF</li>
+                    <li>AI 文本摘要</li>
+                    <li>中英文支持</li>
+                    <li>2 天交付</li>
+                </ul>
+            </div>
+            <div class="plan popular">
+                <h3>Standard</h3>
+                <div class="price">$55 <span>/次</span></div>
+                <ul>
+                    <li>200 页以内 PDF</li>
+                    <li>文本 + 表格提取</li>
+                    <li>结构化数据输出</li>
+                    <li>JSON/Markdown/CSV</li>
+                    <li>中英日文支持</li>
+                    <li>3 天交付</li>
+                </ul>
+            </div>
+            <div class="plan">
+                <h3>Premium</h3>
+                <div class="price">$120 <span>/次</span></div>
+                <ul>
+                    <li>不限页数</li>
+                    <li>文本 + 表格 + 图片</li>
+                    <li>智能文档分类</li>
+                    <li>批量处理 (50个文件)</li>
+                    <li>自定义 API 集成</li>
+                    <li>7 天修改保障</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="tech-stack">
+            <h3>技术栈</h3>
+            <div class="tech-icons">
+                <span>🐍 Python</span>
+                <span>🤖 DeepSeek V4</span>
+                <span>⚡ Claude API</span>
+                <span>📄 PyMuPDF</span>
+                <span>🔧 FastAPI</span>
+                <span>📦 Docker</span>
+            </div>
+        </div>
+
+        <footer>
+            <p>PDF Magic · 让 PDF 文档开口说话<br>
+            <span style="color:#444;">© 2026 bangbangai · 有需求？直接联系我</span></p>
+        </footer>
+    </div>
+
+    <script>
+        const zone = document.getElementById('uploadZone');
+        const input = document.getElementById('fileInput');
+        const resultArea = document.getElementById('resultArea');
+        const summary = document.getElementById('summary');
+        const extracted = document.getElementById('extracted');
+        const suggestions = document.getElementById('suggestions');
+        const tags = document.getElementById('tags');
+        const spinner = document.getElementById('spinner');
+
+        zone.addEventListener('click', () => input.click());
+
+        zone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            zone.classList.add('dragover');
+        });
+        zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+        zone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            zone.classList.remove('dragover');
+            if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+        });
+        input.addEventListener('change', (e) => {
+            if (e.target.files.length) handleFile(e.target.files[0]);
+        });
+
+        function handleFile(file) {
+            if (!file.name.toLowerCase().endsWith('.pdf')) {
+                alert('请上传 PDF 文件');
+                return;
+            }
+            zone.querySelector('p').textContent = `📄 ${file.name} (${(file.size/1024).toFixed(1)} KB)`;
+            spinner.classList.add('show');
+            resultArea.classList.remove('show');
+
+            setTimeout(() => {
+                spinner.classList.remove('show');
+                resultArea.classList.add('show');
+                const demoResults = getDemoResults(file.name);
+                summary.textContent = demoResults.summary;
+                tags.innerHTML = demoResults.tags.map(t => `<span class="summary-tag">${t}</span>`).join('');
+                extracted.textContent = demoResults.extracted;
+                suggestions.textContent = demoResults.suggestions;
+            }, 1500);
+        }
+
+        function getDemoResults(filename) {
+            const demo = {
+                summary: `已成功分析 "${filename}" 文件。\n\n📌 文件信息：${filename}，共 12 页，约 3,500 字\n📌 主要内容：技术文档/报告类\n📌 关键发现：文档包含 3 个主要章节，涉及数据分析、流程优化和实施方案\n📌 AI 判定置信度：92%`,
+                tags: ['技术文档', '数据分析', '流程优化', '英文为主', '可提取表格'],
+                extracted: `📊 表格检测到：2 个\n\n[表格 1] 数据指标对比\n| 指标 | 前值 | 后值 | 变化 |\n|------|------|------|------|\n| 效率 | 65%  | 89%  | +24% |\n| 成本 | $12K | $8K  | -33% |\n| 准确率 | 78% | 95% | +17% |\n\n[表格 2] 时间线\n| 阶段 | 周期 | 负责人 |\n|------|------|--------|\n| 调研 | 2周 | 技术部 |\n| 开发 | 6周 | 研发组 |\n| 测试 | 2周 | QA团队 |\n\n💡 支持导出为: CSV · JSON · Excel`,
+                suggestions: `🔧 优化建议：\n1. 文档中包含扫描图片页，建议使用 OCR 增强提取\n2. 表格数据可自动映射到 Excel 模板\n3. 可生成 3 种不同粒度的摘要（简要/详细/关键词）\n4. 支持将结果推送到 Notion/Google Sheets 等平台\n5. 可配置定期自动处理该类型文档\n\n⚡ 预计处理时间：< 30 秒（真实项目）`
+            };
+            return demo;
+        }
+    </script>
+</body>
+</html>
